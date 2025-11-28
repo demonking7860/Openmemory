@@ -534,7 +534,7 @@ OM_DB_PATH=./data/openmemory.sqlite
 OM_API_KEY=                      # Optional bearer token
 
 # Embeddings
-OM_EMBEDDINGS=openai             # openai|gemini|aws|ollama|local|synthetic
+OM_EMBEDDINGS=openai             # openai|gemini|aws|ollama|openrouter|local|synthetic
 OM_EMBED_MODE=simple             # simple|advanced
 OM_ADV_EMBED_PARALLEL=false      # Parallel in advanced mode
 OM_EMBED_DELAY_MS=200            # Delay between calls
@@ -550,8 +550,16 @@ GEMINI_API_KEY=...
 AWS_ACCESS_KEY_ID=...
 AWS_SECRET_ACCESS_KEY=...
 AWS_REGION="us-east-1"
+
 # Ollama
 OLLAMA_URL=http://localhost:11434
+
+# OpenRouter
+OPENROUTER_API_KEY=sk-or-...     # Your OpenRouter API key
+OM_OPENROUTER_BASE_URL=https://openrouter.ai/api/v1  # Optional, defaults to this
+OM_OPENROUTER_MODEL=openai/text-embedding-3-small    # Optional, model override
+OM_OPENROUTER_REFERER=           # Optional, for usage tracking
+OM_OPENROUTER_TITLE=OpenMemory   # Optional, app name for tracking
 
 # Local
 LOCAL_MODEL_PATH=/path/to/model
