@@ -53,6 +53,14 @@ services:
       - OLLAMA_URL=${OLLAMA_URL:-http://localhost:11434}
       - OM_OLLAMA_URL=${OM_OLLAMA_URL:-http://localhost:11434}
 
+      # OpenRouter Provider
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OM_OPENROUTER_API_KEY=${OM_OPENROUTER_API_KEY:-}
+      - OM_OPENROUTER_BASE_URL=${OM_OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      - OM_OPENROUTER_MODEL=${OM_OPENROUTER_MODEL:-}
+      - OM_OPENROUTER_REFERER=${OM_OPENROUTER_REFERER:-}
+      - OM_OPENROUTER_TITLE=${OM_OPENROUTER_TITLE:-OpenMemory}
+
       # Local Model
       - LOCAL_MODEL_PATH=${LOCAL_MODEL_PATH:-}
       - OM_LOCAL_MODEL_PATH=${OM_LOCAL_MODEL_PATH:-}

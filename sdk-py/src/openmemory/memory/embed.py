@@ -10,6 +10,7 @@ except ImportError:
     openai = None
 import time
 import random
+import os
 
 def vector_to_buffer(vec):
     # Convert numpy array or list to bytes (float32)
@@ -67,6 +68,46 @@ async def embed_multi_sector(id, content, sectors, chunks=None):
         # Simple mode: one embedding for all
         res = client.embeddings.create(input=content, model=model)
         vec = np.array(res.data[0].embedding, dtype=np.float32)
+        dim = len(vec)
+        
+        for sector in sectors:
+            embeddings.append({
+                "sector": sector,
+                "vector": vec,
+                "dim": dim
+            })
+            
+    elif provider == "openrouter":
+        if not env["openrouter_key"]:
+            raise ValueError("OpenRouter key missing")
+        
+        import requests
+        
+        base_url = env["openrouter_base_url"]
+        model = env["openrouter_model"] or "openai/text-embedding-3-small"
+        
+        headers = {
+            "Authorization": f"Bearer {env['openrouter_key']}",
+            "Content-Type": "application/json",
+            "HTTP-Referer": os.getenv("OM_OPENROUTER_REFERER", ""),
+            "X-Title": os.getenv("OM_OPENROUTER_TITLE", "OpenMemory"),
+        }
+        
+        payload = {
+            "input": content,
+            "model": model,
+            "dimensions": env.get("vec_dim", 1536),
+        }
+        
+        response = requests.post(
+            f"{base_url.rstrip('/')}/embeddings",
+            headers=headers,
+            json=payload
+        )
+        response.raise_for_status()
+        
+        data = response.json()
+        vec = np.array(data["data"][0]["embedding"], dtype=np.float32)
         dim = len(vec)
         
         for sector in sectors:

@@ -10,6 +10,7 @@ episodic:
   openai: text-embedding-3-small
   gemini: models/text-embedding-004
   aws: amazon.titan-embed-text-v2:0
+  openrouter: openai/text-embedding-3-small
   local: all-MiniLM-L6-v2
 
 semantic:
@@ -17,6 +18,7 @@ semantic:
   openai: text-embedding-3-small
   gemini: models/text-embedding-004
   aws: amazon.titan-embed-text-v2:0
+  openrouter: openai/text-embedding-3-small
   local: all-MiniLM-L6-v2
 
 procedural:
@@ -24,6 +26,7 @@ procedural:
   openai: text-embedding-3-small
   gemini: models/text-embedding-004
   aws: amazon.titan-embed-text-v2:0
+  openrouter: openai/text-embedding-3-small
   local: all-MiniLM-L6-v2
 
 emotional:
@@ -31,6 +34,7 @@ emotional:
   openai: text-embedding-3-small
   gemini: models/text-embedding-004
   aws: amazon.titan-embed-text-v2:0
+  openrouter: openai/text-embedding-3-small
   local: all-MiniLM-L6-v2
 
 reflective:
@@ -38,6 +42,7 @@ reflective:
   openai: text-embedding-3-large
   gemini: models/text-embedding-004
   aws: amazon.titan-embed-text-v2:0
+  openrouter: openai/text-embedding-3-large
   local: all-mpnet-base-v2
 # Available Ollama models (pull with: ollama pull <model>)
 # - nomic-embed-text (768d, recommended)
@@ -55,4 +60,13 @@ reflective:
 
 #AWS models:
 # - amazon.titan-embed-text-v2:0 (1024d, 512d, 256)
+
+#OpenRouter models (OpenAI-compatible):
+# - openai/text-embedding-3-small (1536d, supports dimensions parameter)
+# - openai/text-embedding-3-large (3072d, supports dimensions parameter)
+# - openai/text-embedding-ada-002 (1536d)
+# - nomic-ai/nomic-embed-text-v1.5 (768d)
+# - jinaai/jina-embeddings-v2-base-en (768d)
+# - cohere/embed-english-v3.0 (1024d)
+# - cohere/embed-multilingual-v3.0 (1024d)
 

@@ -56,6 +56,13 @@ export let env = {
     ),
     local_model_path:
         process.env.LOCAL_MODEL_PATH || process.env.OM_LOCAL_MODEL_PATH || "",
+    openrouter_key:
+        process.env.OPENROUTER_API_KEY || process.env.OM_OPENROUTER_API_KEY || "",
+    openrouter_base_url: str(
+        process.env.OM_OPENROUTER_BASE_URL,
+        "https://openrouter.ai/api/v1",
+    ),
+    openrouter_model: process.env.OM_OPENROUTER_MODEL,
     vec_dim: num(process.env.OM_VEC_DIM, tier_dims[tier]),
     min_score: num(process.env.OM_MIN_SCORE, 0.3),
     decay_lambda: num(process.env.OM_DECAY_LAMBDA, 0.02),

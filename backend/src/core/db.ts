@@ -162,22 +162,31 @@ if (is_pg) {
             `create table if not exists "${sc}"."openmemory_users"(user_id text primary key,summary text,reflection_count integer default 0,created_at bigint,updated_at bigint)`,
         );
         await pg.query(
-            `create index if not exists openmemory_memories_sector_idx on ${m}(primary_sector)`,
+            `create table if not exists "${sc}"."stats"(id serial primary key,type text not null,count integer default 1,ts bigint not null)`,
         );
         await pg.query(
-            `create index if not exists openmemory_memories_segment_idx on ${m}(segment)`,
+            `create index if not exists memories_sector_idx on ${m}(primary_sector)`,
         );
         await pg.query(
-            `create index if not exists openmemory_memories_simhash_idx on ${m}(simhash)`,
+            `create index if not exists memories_segment_idx on ${m}(segment)`,
         );
         await pg.query(
-            `create index if not exists openmemory_memories_user_idx on ${m}(user_id)`,
+            `create index if not exists memories_simhash_idx on ${m}(simhash)`,
         );
         await pg.query(
-            `create index if not exists openmemory_vectors_user_idx on ${v}(user_id)`,
+            `create index if not exists memories_user_idx on ${m}(user_id)`,
         );
         await pg.query(
-            `create index if not exists openmemory_waypoints_user_idx on ${w}(user_id)`,
+            `create index if not exists vectors_user_idx on ${v}(user_id)`,
+        );
+        await pg.query(
+            `create index if not exists waypoints_user_idx on ${w}(user_id)`,
+        );
+        await pg.query(
+            `create index if not exists stats_ts_idx on "${sc}"."stats"(ts)`,
+        );
+        await pg.query(
+            `create index if not exists stats_type_idx on "${sc}"."stats"(type)`,
         );
         ready = true;
     };
@@ -766,11 +775,12 @@ export const log_maint_op = async (
     cnt = 1,
 ) => {
     try {
-        await run_async("insert into stats(type,count,ts) values(?,?,?)", [
-            type,
-            cnt,
-            Date.now(),
-        ]);
+        await run_async(
+            is_pg
+                ? "INSERT INTO stats(type,count,ts) VALUES($1,$2,$3)"
+                : "INSERT INTO stats(type,count,ts) VALUES(?,?,?)",
+            [type, cnt, Date.now()]
+        );
     } catch (e) {
         console.error("[DB] Maintenance log error:", e);
     }

@@ -83,6 +83,8 @@ async function get_sem_emb(t: string, s: string): Promise<number[]> {
             return await emb_ollama(t, s);
         case "aws":
             return await emb_aws(t,s);
+        case "openrouter":
+            return await emb_openrouter(t, s);
         case "local":
             return await emb_local(t, s);
         default:
@@ -255,6 +257,69 @@ async function emb_aws(t: string, s: string): Promise<number[]> {
     
 }
 
+async function emb_openrouter(t: string, s: string): Promise<number[]> {
+    if (!env.openrouter_key) throw new Error("OpenRouter key missing");
+    const m = get_model(s, "openrouter");
+    const model = env.openrouter_model || m;
+    const r = await fetch(
+        `${env.openrouter_base_url.replace(/\/$/, "")}/embeddings`,
+        {
+            method: "POST",
+            headers: {
+                "content-type": "application/json",
+                authorization: `Bearer ${env.openrouter_key}`,
+                "HTTP-Referer": process.env.OM_OPENROUTER_REFERER || "",
+                "X-Title": process.env.OM_OPENROUTER_TITLE || "OpenMemory",
+            },
+            body: JSON.stringify({
+                input: t,
+                model: model,
+                dimensions: env.vec_dim,
+            }),
+        },
+    );
+    if (!r.ok) {
+        const errorText = await r.text();
+        throw new Error(`OpenRouter: ${r.status} - ${errorText}`);
+    }
+    const data = (await r.json()) as any;
+    return data.data[0].embedding;
+}
+
+async function emb_batch_openrouter(
+    txts: Record<string, string>,
+): Promise<Record<string, number[]>> {
+    if (!env.openrouter_key) throw new Error("OpenRouter key missing");
+    const secs = Object.keys(txts),
+        m = get_model("semantic", "openrouter");
+    const model = env.openrouter_model || m;
+    const r = await fetch(
+        `${env.openrouter_base_url.replace(/\/$/, "")}/embeddings`,
+        {
+            method: "POST",
+            headers: {
+                "content-type": "application/json",
+                authorization: `Bearer ${env.openrouter_key}`,
+                "HTTP-Referer": process.env.OM_OPENROUTER_REFERER || "",
+                "X-Title": process.env.OM_OPENROUTER_TITLE || "OpenMemory",
+            },
+            body: JSON.stringify({
+                input: Object.values(txts),
+                model: model,
+                dimensions: env.vec_dim,
+            }),
+        },
+    );
+    if (!r.ok) {
+        const errorText = await r.text();
+        throw new Error(`OpenRouter batch: ${r.status} - ${errorText}`);
+    }
+    const d = (await r.json()) as any,
+        out: Record<string, number[]> = {};
+    secs.forEach((s, i) => (out[s] = d.data[i].embedding));
+    return out;
+}
+
 async function emb_local(t: string, s: string): Promise<number[]> {
     if (!env.local_model_path) {
         console.warn("[EMBED] Local model missing, using synthetic");
@@ -409,7 +474,7 @@ export async function embedMultiSector(
             const simp = env.embed_mode === "simple";
             if (
                 simp &&
-                (env.emb_kind === "gemini" || env.emb_kind === "openai")
+                (env.emb_kind === "gemini" || env.emb_kind === "openai" || env.emb_kind === "openrouter")
             ) {
                 console.log(
                     `[EMBED] Simple mode (1 batch for ${secs.length} sectors)`,
@@ -419,6 +484,8 @@ export async function embedMultiSector(
                 const b =
                     env.emb_kind === "gemini"
                         ? await emb_gemini(tb)
+                        : env.emb_kind === "openrouter"
+                        ? await emb_batch_openrouter(tb)
                         : await emb_batch_openai(tb);
                 Object.entries(b).forEach(([s, v]) =>
                     r.push({ sector: s, vector: v, dim: v.length }),
@@ -515,7 +582,7 @@ export const getEmbeddingInfo = () => {
         mode: env.embed_mode,
         batch_support:
             env.embed_mode === "simple" &&
-            (env.emb_kind === "gemini" || env.emb_kind === "openai"),
+            (env.emb_kind === "gemini" || env.emb_kind === "openai" || env.emb_kind === "openrouter"),
         advanced_parallel: env.adv_embed_parallel,
         embed_delay_ms: env.embed_delay_ms,
     };
@@ -539,6 +606,18 @@ export const getEmbeddingInfo = () => {
         i.configured = !!env.AWS_REGION && !!env.AWS_ACCESS_KEY_ID && !!env.AWS_SECRET_ACCESS_KEY;
         i.batch_api = env.embed_mode === "simple";
         i.model = "amazon.titan-embed-text-v2:0";
+    } else if (env.emb_kind === "openrouter") {
+        i.configured = !!env.openrouter_key;
+        i.base_url = env.openrouter_base_url;
+        i.model_override = env.openrouter_model || null;
+        i.batch_api = env.embed_mode === "simple";
+        i.models = {
+            episodic: get_model("episodic", "openrouter"),
+            semantic: get_model("semantic", "openrouter"),
+            procedural: get_model("procedural", "openrouter"),
+            emotional: get_model("emotional", "openrouter"),
+            reflective: get_model("reflective", "openrouter"),
+        };
     } else if (env.emb_kind === "ollama") {
         i.configured = true;
         i.url = env.ollama_url;

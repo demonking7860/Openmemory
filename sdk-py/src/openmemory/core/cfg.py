@@ -55,6 +55,9 @@ class Config:
             "AWS_REGION": os.getenv("AWS_REGION", "us-east-1"),
             "ollama_url": os.getenv("OLLAMA_URL", "http://localhost:11434"),
             "local_model_path": os.getenv("LOCAL_MODEL_PATH", ""),
+            "openrouter_key": os.getenv("OPENROUTER_API_KEY", "") or os.getenv("OM_OPENROUTER_API_KEY", ""),
+            "openrouter_base_url": os.getenv("OM_OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"),
+            "openrouter_model": os.getenv("OM_OPENROUTER_MODEL", ""),
 
             # Tier
             "tier": os.getenv("OM_TIER", "hybrid"),
